@@ -3,38 +3,15 @@ package authz
 default allow := false
 
 allow if {
-    is_service_role
+  input.table == "todos"
+  input.filters.owner == sprintf("eq.%v", [input.jwt.id])
 }
 
 allow if {
-	not deny
+    has_admin
 }
 
-is_service_role if {
-    input.jwt.role == "service_role"
-}
-
-deny if {
-    selects_id
-    not is_own_id
-}
-
-deny if {
-    selects_all
-    not is_own_id
-}
-
-selects_id if {
-  input.table == "apix"
-  input.select[_] == "id"
-}
-
-selects_all if {
-    input.table == "apix"
-    input.select == null
-}
-
-is_own_id if {
-    own_id := input.jwt.id
-    input.filters.id == sprintf("eq.%s",[own_id])
+has_admin if {
+    o := pg.get("users","role","name",input.jwt.id)
+    o[_].role == "admin"
 }

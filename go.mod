@@ -1,8 +1,6 @@
 module github.com/staaldraad/envoy-pgrst-auth
 
-go 1.22.7
-
-toolchain go1.22.11
+go 1.26.1
 
 require (
 	github.com/cedar-policy/cedar-go v1.1.0
